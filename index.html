@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramet Vektoriale</title>
+    
+    <!-- Libraria per Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Libraria per PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary-bg: #f1f5f9; --card-bg: #ffffff; --text-main: #334155;
+            --blue-main: #2563eb; --blue-light: #eff6ff; --red-main: #dc2626;
+            --green-main: #059669; --orange-main: #d97706; --dark-main: #1e293b;
+            --border-color: #e2e8f0; --input-bg: #f8fafc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--primary-bg); color: var(--text-main); display: flex; justify-content: center; align-items: flex-start; height: 100vh; overflow: hidden; padding-top: 20px; }
+        .container { display: flex; align-items: flex-start; justify-content: center; gap: 20px; max-width: 1350px; width: 100%; padding: 0 15px; }
+
+        /* PANELI MAJTAS */
+        .panel-majtas { width: 280px; display: flex; flex-direction: column; gap: 8px; }
+        .card { background-color: var(--card-bg); border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid var(--border-color); }
+        .card-header { padding: 6px 10px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: white; }
+        .header-blu { background-color: var(--blue-main); } .header-kuqe { background-color: var(--red-main); } .header-gjelber { background-color: var(--green-main); } .header-dark { background-color: var(--dark-main); }
+        table { width: 100%; border-collapse: collapse; } td { padding: 4px 10px; border-bottom: 1px solid var(--border-color); font-size: 12px; } tr:last-child td { border-bottom: none; } td:first-child { font-weight: 600; width: 35%; }
+        .text-blu { color: var(--blue-main); } .text-kuqe { color: var(--red-main); } .text-gjelber { color: var(--green-main); }
+        .input-wrapper { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+        input[type="number"] { width: 80px; padding: 3px 5px; border: 1px solid transparent; border-radius: 4px; background-color: var(--input-bg); text-align: right; font-size: 12px; font-weight: bold; color: var(--text-main); transition: all 0.2s ease; }
+        input[type="number"]:focus { border-color: var(--blue-main); background-color: white; outline: none;}
+        .unit { font-size: 10px; color: #64748b; font-weight: 500; width: 15px; text-align: left; }
+        .swap-header { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; background-color: var(--blue-light); border-bottom: 1px solid var(--border-color); }
+        .swap-title { font-size: 11px; font-weight: 600; color: var(--blue-main); text-transform: uppercase; }
+        .btn-swap { background-color: white; color: var(--blue-main); border: 1px solid #bfdbfe; padding: 2px 8px; font-size: 10px; font-weight: bold; cursor: pointer; border-radius: 4px; }
+        .btn-swap:hover { background-color: var(--blue-main); color: white; }
+        .excel-box { padding: 10px; background-color: #f8fafc; }
+        .file-input { width: 100%; font-size: 11px; margin-bottom: 8px; cursor: pointer; }
+        .search-box { display: flex; gap: 5px; margin-bottom: 8px; display: none; }
+        .search-input { flex-grow: 1; padding: 4px 8px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px; outline: none; }
+        .btn-search { background-color: var(--blue-main); color: white; border: none; padding: 4px 10px; font-size: 11px; border-radius: 4px; cursor: pointer; font-weight: bold;}
+        .nav-controls { display: flex; align-items: center; gap: 8px; display: none; }
+        .btn-nav { background: #e2e8f0; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+        .slider-range { flex-grow: 1; cursor: pointer; }
+        .row-counter-wrapper { text-align: center; font-size: 11px; color: var(--dark-main); margin-top: 6px; display: none; }
+        .manual-row-input { width: 40px !important; text-align: center !important; font-size: 11px !important; border: 1px solid #cbd5e1 !important; border-radius: 3px; }
+        .serial-display { display: block; margin-top: 4px; font-weight: bold; font-size: 11px; color: var(--blue-main); }
+        .btn-vizato { background: var(--dark-main); color: white; border: none; padding: 8px; cursor: pointer; font-size: 12px; font-weight: bold; border-radius: 6px; width: 100%; margin-top: 2px; }
+
+        /* PANELI QENDRA */
+        .panel-qendra { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); border: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; }
+        canvas { width: 500px; height: 500px; border-radius: 50%; background-color: #fafcfd; }
+
+        /* PANELI DJATHTAS (Analiza & Fuqia & PDF) */
+        .panel-analiza { width: 340px; display: flex; flex-direction: column; gap: 12px; height: 100%;}
+        .power-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; background: var(--card-bg); }
+        .power-item { display: flex; flex-direction: column; background: var(--primary-bg); padding: 8px; border-radius: 6px; text-align: center; border: 1px solid var(--border-color);}
+        .power-item span { font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 3px; font-weight: bold;}
+        .power-item strong { font-size: 15px; color: var(--blue-main); font-weight: 900;}
+        .analiza-box { padding: 12px; background-color: #f8fafc; flex-grow: 1; overflow-y: auto; max-height: 400px;}
+        
+        /* Rregullimi i mbivendosjes se tekstit (Overlap fix) */
+        .alert { 
+            padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; 
+            font-size: 12px; font-weight: 600; 
+            display: flex; align-items: flex-start; /* Ndryshuar nga center per te lejuar tekstin te shkoje poshte */
+            gap: 8px; border-left: 4px solid; 
+            line-height: 1.4; /* Hapesira mes rreshtave */
+        }
+        .alert-ok { background-color: #ecfdf5; color: #065f46; border-left-color: var(--green-main); }
+        .alert-warn { background-color: #fffbeb; color: #92400e; border-left-color: var(--orange-main); }
+        .alert-err { background-color: #fef2f2; color: #991b1b; border-left-color: var(--red-main); }
+        .alert-icon { font-size: 14px; margin-top: 2px;} 
+        .alert-content { display: flex; flex-direction: column; flex-grow: 1; word-break: break-word;} /* Pengon prerjen e tekstit */
+        .alert-title { font-weight: bold; font-size: 11px; text-transform: uppercase; margin-bottom: 2px; opacity: 0.8;}
+        
+        .btn-pdf { background-color: var(--blue-main); color: white; border: none; padding: 10px; cursor: pointer; font-size: 13px; font-weight: bold; border-radius: 6px; width: 100%; transition: all 0.2s;}
+        .btn-pdf:hover { background-color: #1d4ed8; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- KOLONA 1: TË DHËNAT -->
+        <div class="panel-majtas">
+            <div class="card">
+                <div class="card-header header-dark">Lexo Matjet (Excel)</div>
+                <div class="excel-box">
+                    <input type="file" id="excelFile" accept=".xlsx, .xls, .csv" class="file-input">
+                    <div class="search-box" id="searchBox">
+                        <input type="text" id="searchInput" class="search-input" placeholder="Kërko Njehsorin...">
+                        <button class="btn-search" onclick="searchMeter()">Kërko</button>
+                    </div>
+                    <div class="nav-controls" id="navControls">
+                        <button class="btn-nav" onclick="prevRow()">◀</button>
+                        <input type="range" id="rowSlider" min="0" value="0" class="slider-range" oninput="sliderChange()">
+                        <button class="btn-nav" onclick="nextRow()">▶</button>
+                    </div>
+                    <div class="row-counter-wrapper" id="rowCounterWrapper">
+                        Rreshti: <input type="number" id="manualRowInput" class="manual-row-input" min="1" value="1" onchange="jumpToRow()"> / <span id="totalRows">0</span>
+                        <span class="serial-display" id="serialDisplay">Njehsori: -</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header header-blu">Tensionet</div>
+                <table>
+                    <tr><td class="text-blu">U1</td><td><div class="input-wrapper"><input type="number" id="u1_mag" value="242.70" step="0.01" onchange="vizato()"><span class="unit">V</span></div></td></tr>
+                    <tr><td class="text-blu">U2</td><td><div class="input-wrapper"><input type="number" id="u2_mag" value="242.11" step="0.01" onchange="vizato()"><span class="unit">V</span></div></td></tr>
+                    <tr><td class="text-blu">U3</td><td><div class="input-wrapper"><input type="number" id="u3_mag" value="241.96" step="0.01" onchange="vizato()"><span class="unit">V</span></div></td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header header-kuqe">Rrymat</div>
+                <table>
+                    <tr><td class="text-kuqe">I1</td><td><div class="input-wrapper"><input type="number" id="i1_mag" value="6.48" step="0.01" onchange="vizato()"><span class="unit">A</span></div></td></tr>
+                    <tr><td class="text-kuqe">I2</td><td><div class="input-wrapper"><input type="number" id="i2_mag" value="0.12" step="0.01" onchange="vizato()"><span class="unit">A</span></div></td></tr>
+                    <tr><td class="text-kuqe">I3</td><td><div class="input-wrapper"><input type="number" id="i3_mag" value="0.26" step="0.01" onchange="vizato()"><span class="unit">A</span></div></td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-header header-gjelber">Këndet Rrymë-Tension</div>
+                <table>
+                    <tr><td class="text-gjelber">I1-U1</td><td><div class="input-wrapper"><input type="number" id="ang_i1" value="179" onchange="vizato()"><span class="unit">°</span></div></td></tr>
+                    <tr><td class="text-gjelber">I2-U1</td><td><div class="input-wrapper"><input type="number" id="ang_i2" value="205" onchange="vizato()"><span class="unit">°</span></div></td></tr>
+                    <tr><td class="text-gjelber">I3-U1</td><td><div class="input-wrapper"><input type="number" id="ang_i3" value="114" onchange="vizato()"><span class="unit">°</span></div></td></tr>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="swap-header">
+                    <span class="swap-title">Këndet e tensioneve</span>
+                    <button class="btn-swap" onclick="swapKendetTensionit()">⇆ Swap</button>
+                </div>
+                <table>
+                    <tr><td class="text-blu">U1-U2</td><td><div class="input-wrapper"><input type="number" id="ang_u2" value="240" onchange="vizato()"><span class="unit">°</span></div></td></tr>
+                    <tr><td class="text-blu">U1-U3</td><td><div class="input-wrapper"><input type="number" id="ang_u3" value="120" onchange="vizato()"><span class="unit">°</span></div></td></tr>
+                </table>
+            </div>
+            <button class="btn-vizato" onclick="vizato()">Përditëso Grafikun</button>
+        </div>
+
+        <!-- KOLONA 2: GRAFIKU -->
+        <div class="panel-qendra">
+            <canvas id="vektorCanvas"></canvas>
+        </div>
+
+        <!-- KOLONA 3: ANALIZA INTELIGJENTE & FUQIA -->
+        <div class="panel-analiza">
+            
+            <div class="card">
+                <div class="card-header header-dark">POWER (Fuqia Totale 3-Fazore)</div>
+                <div class="power-grid">
+                    <div class="power-item"><span>Active Power (P)</span><strong id="val_P">0.00 kW</strong></div>
+                    <div class="power-item"><span>Reactive Power (Q)</span><strong id="val_Q">0.00 kvar</strong></div>
+                    <div class="power-item"><span>Apparent Power (S)</span><strong id="val_S">0.00 kVA</strong></div>
+                    <div class="power-item"><span>cosφ</span><strong id="val_PF">0.000</strong></div>
+                </div>
+            </div>
+
+            <div class="card" style="flex-grow: 1; display: flex; flex-direction: column;">
+                <div class="card-header header-dark">Diagnostikimi Rrjetit</div>
+                <div class="analiza-box" id="analizaRaport">
+                    <!-- Raporti gjenerohet automatikisht ketu -->
+                </div>
+            </div>
+
+            <button class="btn-pdf" onclick="eksportoPDF()">📄 Eksporto Raportin (PDF)</button>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('vektorCanvas');
+        const ctx = canvas.getContext('2d');
+        const cssSize = 500; 
+        const scale = window.devicePixelRatio || 1; 
+        canvas.width = cssSize * scale; canvas.height = cssSize * scale; ctx.scale(scale, scale); 
+        const rrezjaMax = 180; const qendraX = cssSize / 2; const qendraY = cssSize / 2;
+        const colorBlue = '#2563eb'; const colorRed = '#dc2626';
+
+        let pdfDiagnostics = [];
+        let currentRowData = null; // Mban te dhenat origjinale te Excel-it per rreshtin e zgjedhur
+
+        // LOGJIKA EXCEL
+        let excelData = []; let colMap = {}; let currentIndex = 0; const serialKeys = ['NUMRISERIK', 'SERIAL', 'SERIALNUMBER', 'METER', 'NJEHSORI', 'ID', 'SN'];
+        
+        document.getElementById('excelFile').addEventListener('change', function(e) { 
+            let file = e.target.files[0]; if (!file) return; let reader = new FileReader(); 
+            reader.onload = function(e) { 
+                let data = new Uint8Array(e.target.result); let workbook = XLSX.read(data, {type: 'array'}); let worksheet = workbook.Sheets[workbook.SheetNames[0]]; 
+                let rawData = XLSX.utils.sheet_to_json(worksheet, {header: 1}); if (rawData.length < 2) return; let headers = rawData[0]; 
+                
+                // Mbrojtje: Pastrojme the headers nga hapesirat e panevojshme nese ka, por ruajme origjinalin per JSON
+                let keys = [];
+                for(let h of headers) keys.push(h ? h.toString().trim() : "Unk");
+
+                excelData = XLSX.utils.sheet_to_json(worksheet); // Leximi normal per te mbajtur krejt rreshtin si Object
+
+                colMap = { serial: -1, u1: -1, u2: -1, u3: -1, i1: -1, i2: -1, i3: -1, ang_i1: -1, ang_i2: -1, ang_i3: -1, ang_u2: -1, ang_u3: -1 }; 
+                let angleCols = []; 
+                for (let i = 0; i < headers.length; i++) { 
+                    let h = String(headers[i] || "").toUpperCase().replace(/\s/g, ''); 
+                    if (h.includes("NJEHSORI") || h.includes("SERIAL")) colMap.serial = keys[i]; 
+                    if (h.includes("TENSIONINËL1") || h === "U1") colMap.u1 = keys[i]; 
+                    if (h.includes("TENSIONINËL2") || h === "U2") colMap.u2 = keys[i]; 
+                    if (h.includes("TENSIONINËL3") || h === "U3") colMap.u3 = keys[i]; 
+                    if (h.includes("RRYMANËL1") || h === "I1") colMap.i1 = keys[i]; 
+                    if (h.includes("RRYMANËL2") || h === "I2") colMap.i2 = keys[i]; 
+                    if (h.includes("RRYMANËL3") || h === "I3") colMap.i3 = keys[i]; 
+                    if (h.includes("KËNDI") || h.includes("KENDI")) { angleCols.push(keys[i]); } else { 
+                        if (h === "I1-U1" || h === "I1_U1") colMap.ang_i1 = keys[i]; 
+                        if (h === "I2-U1" || h === "I2_U1") colMap.ang_i2 = keys[i]; 
+                        if (h === "I3-U1" || h === "I3_U1") colMap.ang_i3 = keys[i]; 
+                        if (h === "U1-U2" || h === "U1_U2" || h === "U2-U1") colMap.ang_u2 = keys[i]; 
+                        if (h === "U1-U3" || h === "U1_U3" || h === "U3-U1") colMap.ang_u3 = keys[i]; 
+                    } 
+                } 
+                if (angleCols.length >= 5) { 
+                    if(colMap.ang_i1 === -1) colMap.ang_i1 = angleCols[0]; if(colMap.ang_i2 === -1) colMap.ang_i2 = angleCols[1]; 
+                    if(colMap.ang_i3 === -1) colMap.ang_i3 = angleCols[2]; if(colMap.ang_u2 === -1) colMap.ang_u2 = angleCols[3]; 
+                    if(colMap.ang_u3 === -1) colMap.ang_u3 = angleCols[4]; 
+                } 
+                
+                if (excelData.length > 0) { 
+                    currentIndex = 0; document.getElementById('searchBox').style.display = 'flex'; document.getElementById('navControls').style.display = 'flex'; document.getElementById('rowCounterWrapper').style.display = 'block'; 
+                    let slider = document.getElementById('rowSlider'); slider.max = excelData.length - 1; slider.value = 0; document.getElementById('manualRowInput').max = excelData.length; 
+                    ngarkoRreshtin(0); 
+                } 
+            }; reader.readAsArrayBuffer(file); 
+        });
+
+        document.getElementById('searchInput').addEventListener("keypress", function(event) { if (event.key === "Enter") { event.preventDefault(); searchMeter(); } });
+
+        function ngarkoRreshtin(index) { 
+            let row = excelData[index]; if(!row) return; 
+            currentRowData = row; // Ruaje per PDF
+
+            document.getElementById('u1_mag').value = (colMap.u1 !== -1 && row[colMap.u1]) ? parseFloat(row[colMap.u1]).toFixed(2) : 0; 
+            document.getElementById('u2_mag').value = (colMap.u2 !== -1 && row[colMap.u2]) ? parseFloat(row[colMap.u2]).toFixed(2) : 0; 
+            document.getElementById('u3_mag').value = (colMap.u3 !== -1 && row[colMap.u3]) ? parseFloat(row[colMap.u3]).toFixed(2) : 0; 
+            document.getElementById('i1_mag').value = (colMap.i1 !== -1 && row[colMap.i1]) ? parseFloat(row[colMap.i1]).toFixed(2) : 0; 
+            document.getElementById('i2_mag').value = (colMap.i2 !== -1 && row[colMap.i2]) ? parseFloat(row[colMap.i2]).toFixed(2) : 0; 
+            document.getElementById('i3_mag').value = (colMap.i3 !== -1 && row[colMap.i3]) ? parseFloat(row[colMap.i3]).toFixed(2) : 0; 
+            document.getElementById('ang_i1').value = (colMap.ang_i1 !== -1 && row[colMap.ang_i1]) ? row[colMap.ang_i1] : 0; 
+            document.getElementById('ang_i2').value = (colMap.ang_i2 !== -1 && row[colMap.ang_i2]) ? row[colMap.ang_i2] : 0; 
+            document.getElementById('ang_i3').value = (colMap.ang_i3 !== -1 && row[colMap.ang_i3]) ? row[colMap.ang_i3] : 0; 
+            document.getElementById('ang_u2').value = (colMap.ang_u2 !== -1 && row[colMap.ang_u2]) ? row[colMap.ang_u2] : 0; 
+            document.getElementById('ang_u3').value = (colMap.ang_u3 !== -1 && row[colMap.ang_u3]) ? row[colMap.ang_u3] : 0; 
+            
+            let serialNumber = (colMap.serial !== -1 && row[colMap.serial]) ? String(row[colMap.serial]).trim() : "-"; 
+            document.getElementById('serialDisplay').innerText = `Njehsori: ${serialNumber}`; 
+            document.getElementById('manualRowInput').value = index + 1; document.getElementById('totalRows').innerText = excelData.length; 
+            
+            vizato(); 
+        }
+
+        function searchMeter() { 
+            let query = document.getElementById('searchInput').value.trim().toLowerCase(); if(!query || colMap.serial === -1) return; 
+            for(let i = 0; i < excelData.length; i++) { let serial = String(excelData[i][colMap.serial] || "").toLowerCase(); if(serial && serial.includes(query)) { currentIndex = i; document.getElementById('rowSlider').value = currentIndex; ngarkoRreshtin(currentIndex); return; } } 
+            alert("Njehsori nuk u gjet!"); 
+        }
+        function nextRow() { if (currentIndex < excelData.length - 1) { currentIndex++; document.getElementById('rowSlider').value = currentIndex; ngarkoRreshtin(currentIndex); } }
+        function prevRow() { if (currentIndex > 0) { currentIndex--; document.getElementById('rowSlider').value = currentIndex; ngarkoRreshtin(currentIndex); } }
+        function sliderChange() { currentIndex = parseInt(document.getElementById('rowSlider').value); ngarkoRreshtin(currentIndex); }
+        function jumpToRow() { let input = document.getElementById('manualRowInput'); let val = parseInt(input.value); if (isNaN(val) || val < 1) val = 1; if (val > excelData.length) val = excelData.length; input.value = val; currentIndex = val - 1; document.getElementById('rowSlider').value = currentIndex; ngarkoRreshtin(currentIndex); }
+        function swapKendetTensionit() { let u2_input = document.getElementById('ang_u2'); let u3_input = document.getElementById('ang_u3'); let vleraTemp = u2_input.value; u2_input.value = u3_input.value; u3_input.value = vleraTemp; vizato(); }
+
+        // === VIZATIMI DHE ANALIZA ===
+        function vizato() {
+            ctx.clearRect(0, 0, cssSize, cssSize); vizatoSfondin();
+
+            let u1 = parseFloat(document.getElementById('u1_mag').value) || 0; let u2 = parseFloat(document.getElementById('u2_mag').value) || 0; let u3 = parseFloat(document.getElementById('u3_mag').value) || 0;
+            let i1 = parseFloat(document.getElementById('i1_mag').value) || 0; let i2 = parseFloat(document.getElementById('i2_mag').value) || 0; let i3 = parseFloat(document.getElementById('i3_mag').value) || 0;
+            let au1 = 0; let au2 = parseFloat(document.getElementById('ang_u2').value) || 0; let au3 = parseFloat(document.getElementById('ang_u3').value) || 0;
+            let ai1 = parseFloat(document.getElementById('ang_i1').value) || 0; let ai2 = parseFloat(document.getElementById('ang_i2').value) || 0; let ai3 = parseFloat(document.getElementById('ang_i3').value) || 0;
+
+            let maxU = Math.max(u1, u2, u3); if(maxU === 0) maxU = 1;
+            
+            if(u1 > 0) vizatoShigjetenTensionit(u1, au1, maxU, rrezjaMax * 0.90, colorBlue, 'U1');
+            if(u2 > 0) vizatoShigjetenTensionit(u2, au2, maxU, rrezjaMax * 0.90, colorBlue, 'U2');
+            if(u3 > 0) vizatoShigjetenTensionit(u3, au3, maxU, rrezjaMax * 0.90, colorBlue, 'U3');
+
+            let gjatesiaRryme = rrezjaMax * 0.65; 
+            if(i1 > 0) vizatoShigjetenRrymes(i1, ai1, gjatesiaRryme, colorRed, 'I1');
+            if(i2 > 0) vizatoShigjetenRrymes(i2, ai2, gjatesiaRryme, colorRed, 'I2');
+            if(i3 > 0) vizatoShigjetenRrymes(i3, ai3, gjatesiaRryme, colorRed, 'I3');
+
+            analizoRrjetin(u1, u2, u3, i1, i2, i3, au1, au2, au3, ai1, ai2, ai3);
+        }
+
+        function analizoRrjetin(u1, u2, u3, i1, i2, i3, au1, au2, au3, ai1, ai2, ai3) {
+            let rad = Math.PI / 180;
+            let phi1 = (ai1 - au1) * rad; let P1 = u1 * i1 * Math.cos(phi1); let Q1 = u1 * i1 * Math.sin(phi1);
+            let phi2 = (ai2 - au2) * rad; let P2 = u2 * i2 * Math.cos(phi2); let Q2 = u2 * i2 * Math.sin(phi2);
+            let phi3 = (ai3 - au3) * rad; let P3 = u3 * i3 * Math.cos(phi3); let Q3 = u3 * i3 * Math.sin(phi3);
+            
+            let P_tot = (P1 + P2 + P3) / 1000; let Q_tot = (Q1 + Q2 + Q3) / 1000;
+            let S_tot = Math.sqrt(P_tot * P_tot + Q_tot * Q_tot); let PF = S_tot > 0 ? (P_tot / S_tot) : 0;
+
+            document.getElementById('val_P').innerText = P_tot.toFixed(2) + " kW";
+            document.getElementById('val_Q').innerText = Q_tot.toFixed(2) + " kvar";
+            document.getElementById('val_S').innerText = S_tot.toFixed(2) + " kVA";
+            document.getElementById('val_PF').innerText = PF.toFixed(3);
+
+            pdfDiagnostics = []; // Reset array
+            const raport = document.getElementById('analizaRaport'); let html = "";
+            const shtoAlert = (tipi, titulli, mesazhi) => {
+                pdfDiagnostics.push({ type: tipi, title: titulli, msg: mesazhi });
+                let icon = tipi === 'err' ? '❌' : (tipi === 'warn' ? '⚠️' : '✅');
+                html += `<div class="alert alert-${tipi}"><div class="alert-icon">${icon}</div><div class="alert-content"><div class="alert-title">${titulli}</div><div>${mesazhi}</div></div></div>`;
+            };
+
+            let uKritike = 15; let fazaMunguara = [];
+            if(u1 < uKritike) fazaMunguara.push("L1"); if(u2 < uKritike) fazaMunguara.push("L2"); if(u3 < uKritike) fazaMunguara.push("L3");
+            if(fazaMunguara.length > 0) shtoAlert('err', 'Missing Phase', `Mungon tensioni në: ${fazaMunguara.join(", ")}`);
+
+            let iKritike = 0.05; let fazaRryme = [];
+            if(i1 < iKritike) fazaRryme.push("L1"); if(i2 < iKritike) fazaRryme.push("L2"); if(i3 < iKritike) fazaRryme.push("L3");
+            if(fazaRryme.length > 0) shtoAlert('warn', 'Zero Current', `Nuk ka ngarkesë (0A) në: ${fazaRryme.join(", ")}`);
+
+            let maxVolt = Math.max(u1, u2, u3); let minVolt = Math.min(u1, u2, u3); let devijimiU = maxVolt - minVolt;
+            if (maxVolt > 0 && devijimiU > 23 && fazaMunguara.length === 0) { 
+                shtoAlert('warn', 'Disbalanced Voltage', `Asimetri tensioni (Diferenca: ${devijimiU.toFixed(1)}V)`);
+            } else if (fazaMunguara.length === 0) { shtoAlert('ok', 'Voltage Symmetry', 'Tensionet e balancuara.'); }
+
+            function kontrolloFazen(emri, u, i, kend_u, kend_i) {
+                if (u < uKritike || i < iKritike) return; 
+                let kendFaze = (kend_i - kend_u) % 360; if (kendFaze < 0) kendFaze += 360;
+                let kendAbsolut = kendFaze; if (kendAbsolut > 180) kendAbsolut = 360 - kendAbsolut;
+                let cosPhi = Math.cos(kendFaze * Math.PI / 180).toFixed(2);
+                if (kendAbsolut > 90) {
+                    shtoAlert('err', `CT Reversed (${emri})`, `Polaritet i kundërt! Cosφ = ${cosPhi}`);
+                } else {
+                    let lloji = kendFaze > 0 && kendFaze < 180 ? "Induktiv" : "Kapacitiv";
+                    if(cosPhi < 0.7) shtoAlert('warn', `Low Cosφ (${emri})`, `Fakt. fuqisë i ulët: ${cosPhi} (${lloji})`);
+                    else shtoAlert('ok', `Cosφ (${emri})`, `Fakt. fuqisë normal: ${cosPhi} (${lloji})`);
+                }
+            }
+            kontrolloFazen("L1", u1, i1, au1, ai1); kontrolloFazen("L2", u2, i2, au2, ai2); kontrolloFazen("L3", u3, i3, au3, ai3);
+
+            let maxCurr = Math.max(i1, i2, i3); let minCurr = Math.min(i1, i2, i3);
+            if (maxCurr > 0.5 && maxCurr > (minCurr * 3) && fazaRryme.length === 0) { 
+                shtoAlert('warn', 'Disbalanced Current', `Asimetri rryme (Max: ${maxCurr.toFixed(1)}A, Min: ${minCurr.toFixed(1)}A)`);
+            }
+
+            raport.innerHTML = html;
+        }
+
+        // --- VIZATIMI I CANVAS ---
+        function vizatoSfondin() {
+            ctx.beginPath(); ctx.arc(qendraX, qendraY, rrezjaMax, 0, 2 * Math.PI); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.stroke();
+            for (let grade = 0; grade < 360; grade += 10) {
+                let canvas_rad = (grade - 90) * (Math.PI / 180); let isKryesore = (grade % 30 === 0);
+                let rFillim = isKryesore ? rrezjaMax - 10 : rrezjaMax - 5;
+                let x1 = qendraX + rFillim * Math.cos(canvas_rad); let y1 = qendraY + rFillim * Math.sin(canvas_rad);
+                let x2 = qendraX + rrezjaMax * Math.cos(canvas_rad); let y2 = qendraY + rrezjaMax * Math.sin(canvas_rad);
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = isKryesore ? '#64748b' : '#cbd5e1'; ctx.lineWidth = isKryesore ? 2 : 1; ctx.stroke();
+                if(isKryesore) { ctx.beginPath(); ctx.moveTo(qendraX, qendraY); ctx.lineTo(x1, y1); ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 1; ctx.stroke(); }
+                let rTekst = rrezjaMax + 18; let tx = qendraX + rTekst * Math.cos(canvas_rad); let ty = qendraY + rTekst * Math.sin(canvas_rad);
+                ctx.fillStyle = isKryesore ? '#334155' : '#94a3b8'; ctx.font = isKryesore ? 'bold 12px "Segoe UI", sans-serif' : '10px "Segoe UI", sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                if(grade !== 0 && grade !== 360) ctx.fillText(grade.toString(), tx, ty);
+                if(grade === 0) ctx.fillText("0", tx, ty);
+            }
+        }
+
+        function vizatoShigjetenTensionit(vlera, kendi_grade, vlera_max, gjatesia_grafike, ngjyra, emri) {
+            let gjatesia = (vlera / vlera_max) * gjatesia_grafike; let kendi_radian = (kendi_grade - 90) * (Math.PI / 180);
+            let fundX = qendraX + gjatesia * Math.cos(kendi_radian); let fundY = qendraY + gjatesia * Math.sin(kendi_radian);
+            ctx.beginPath(); ctx.moveTo(qendraX, qendraY); ctx.lineTo(fundX, fundY); ctx.strokeStyle = ngjyra; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.save(); ctx.translate(fundX, fundY); ctx.rotate(kendi_radian); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-12, 5); ctx.lineTo(-12, -5); ctx.closePath(); ctx.fillStyle = ngjyra; ctx.fill(); ctx.restore();
+            let dist_prapa = 18; let dist_anash = 14; if (emri === 'U2') dist_anash = -14;
+            let textX = fundX - dist_prapa * Math.cos(kendi_radian) - dist_anash * Math.sin(kendi_radian); let textY = fundY - dist_prapa * Math.sin(kendi_radian) + dist_anash * Math.cos(kendi_radian);
+            ctx.fillStyle = ngjyra; ctx.font = 'bold 12px "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(emri, textX, textY);
+        }
+
+        function vizatoShigjetenRrymes(vlera, kendi_grade, gjatesia_fikse, ngjyra, emri) {
+            let kendi_radian = (kendi_grade - 90) * (Math.PI / 180); let fundX = qendraX + gjatesia_fikse * Math.cos(kendi_radian); let fundY = qendraY + gjatesia_fikse * Math.sin(kendi_radian);
+            ctx.beginPath(); ctx.moveTo(qendraX, qendraY); ctx.lineTo(fundX, fundY); ctx.strokeStyle = ngjyra; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.save(); ctx.translate(fundX, fundY); ctx.rotate(kendi_radian); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-12, 5); ctx.lineTo(-12, -5); ctx.closePath(); ctx.fillStyle = ngjyra; ctx.fill(); ctx.restore();
+            let text = emri + "=" + vlera.toFixed(2) + "A"; let textX = fundX + 25 * Math.cos(kendi_radian); let textY = fundY + 25 * Math.sin(kendi_radian);
+            ctx.fillStyle = ngjyra; ctx.font = 'bold 12px "Segoe UI", sans-serif'; 
+            if (Math.cos(kendi_radian) > 0.05) ctx.textAlign = 'left'; else if (Math.cos(kendi_radian) < -0.05) ctx.textAlign = 'right'; else ctx.textAlign = 'center';
+            if (Math.sin(kendi_radian) > 0.05) ctx.textBaseline = 'top'; else if (Math.sin(kendi_radian) < -0.05) ctx.textBaseline = 'bottom'; else ctx.textBaseline = 'middle';
+            ctx.fillText(text, textX, textY);
+        }
+
+       // ==========================================
+//  GJENERIMI I AVANCUAR I PDF
+// ==========================================
+function eksportoPDF() {
+    // Kontrollo nëse libraria është ngarkuar
+    if (!window.jspdf) {
+        alert("Ju lutem prisni pak ose kontrolloni internetin për të ngarkuar librarinë e PDF-së.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();   // 210mm
+    const pageHeight = doc.internal.pageSize.getHeight();  // 297mm
+    const marginLeft = 20;
+    const marginRight = 190;
+    const contentWidth = marginRight - marginLeft;         // 170mm
+    const maxY = 275; // Kufiri i poshtëm para se të shtojmë faqe të re
+
+    let currentY = 20;
+
+    // ============================================
+    // Funksion ndihmës: Kontrollo paginimin
+    // ============================================
+    function checkPage(neededSpace) {
+        if (currentY + neededSpace > maxY) {
+            doc.addPage();
+            currentY = 20;
+        }
+    }
+
+    // ============================================
+    // Funksion ndihmës: Merr vlerën e sigurt nga DOM
+    // ============================================
+    function getVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return '—';
+        return el.value !== undefined && el.value !== '' ? el.value : (el.innerText || '—');
+    }
+
+    function getText(id) {
+        const el = document.getElementById(id);
+        if (!el) return '—';
+        return el.innerText || el.textContent || '—';
+    }
+
+    // ============================================
+    // 1. KOKA E RAPORTIT
+    // ============================================
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.setTextColor(30, 41, 59);
+    doc.text("RAPORTI I ANALIZES", pageWidth / 2, currentY, { align: "center" });
+    currentY += 8;
+
+    // Nënvizë dekorative
+    doc.setDrawColor(37, 99, 235);
+    doc.setLineWidth(0.8);
+    doc.line(60, currentY, 150, currentY);
+    currentY += 8;
+
+    // Seriali dhe Data
+    let serialTxt = getText('serialDisplay');
+    let serialVal = serialTxt.includes(':') ? serialTxt.split(':')[1].trim() : "Manual";
+
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(80, 80, 80);
+    doc.text(`Njehsori: ${serialVal}`, marginLeft, currentY);
+    doc.text(`Data: ${new Date().toLocaleString('sq-AL')}`, marginRight, currentY, { align: "right" });
+    currentY += 4;
+
+    // Vijë ndarëse
+    doc.setDrawColor(200, 200, 200);
+    doc.setLineWidth(0.3);
+    doc.line(marginLeft, currentY, marginRight, currentY);
+    currentY += 10;
+
+    // ============================================
+    // 2. TË DHËNAT NGA EXCEL (META-DATA DINAMIKE)
+    // ============================================
+    if (typeof currentRowData !== 'undefined' && currentRowData && Object.keys(currentRowData).length > 0) {
+        checkPage(15);
+
+        doc.setFontSize(13);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(37, 99, 235);
+        doc.text("1. Të dhënat gjenerale të njehsorit:", marginLeft, currentY);
+        currentY += 2;
+
+        // Vijë nën titullin
+        doc.setDrawColor(37, 99, 235);
+        doc.setLineWidth(0.3);
+        doc.line(marginLeft, currentY, 120, currentY);
+        currentY += 6;
+
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(50, 50, 50);
+
+        for (let key in currentRowData) {
+            if (!currentRowData.hasOwnProperty(key)) continue;
+
+            let val = currentRowData[key];
+            if (val === undefined || val === null || val === '') val = "—";
+
+            // Emri i fushës me bold
+            let keyText = `${key}: `;
+            let valText = `${val}`;
+            let fullLine = keyText + valText;
+
+            let splitLines = doc.splitTextToSize(fullLine, contentWidth);
+            let neededHeight = splitLines.length * 4.5;
+
+            checkPage(neededHeight + 2);
+
+            // Shkruaj çelësin me bold
+            doc.setFont("helvetica", "bold");
+            doc.text(keyText, marginLeft + 5, currentY);
+
+            // Shkruaj vlerën me normal
+            let keyWidth = doc.getTextWidth(keyText);
+            doc.setFont("helvetica", "normal");
+
+            // Nëse teksti nuk zë më shumë se një rresht
+            if (splitLines.length <= 1) {
+                doc.text(valText, marginLeft + 5 + keyWidth, currentY);
+                currentY += 5;
+            } else {
+                // Për tekst të gjatë, përdor splitTextToSize
+                let valLines = doc.splitTextToSize(valText, contentWidth - keyWidth - 5);
+                valLines.forEach((line, idx) => {
+                    if (idx === 0) {
+                        doc.text(line, marginLeft + 5 + keyWidth, currentY);
+                    } else {
+                        currentY += 4.5;
+                        checkPage(5);
+                        doc.text(line, marginLeft + 5 + keyWidth, currentY);
+                    }
+                });
+                currentY += 5;
+            }
+        }
+        currentY += 5;
+    }
+
+    // ============================================
+    // 3. VLERAT ELEKTRIKE
+    // ============================================
+    checkPage(60);
+
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(37, 99, 235);
+    doc.text("2. Vlerat Elektrike & Fuqia:", marginLeft, currentY);
+    currentY += 2;
+    doc.setDrawColor(37, 99, 235);
+    doc.setLineWidth(0.3);
+    doc.line(marginLeft, currentY, 110, currentY);
+    currentY += 8;
+
+    // Leximi i vlerave me mbrojtje
+    let u1 = getVal('u1_mag'), i1 = getVal('i1_mag'), ai1 = getVal('ang_i1');
+    let u2 = getVal('u2_mag'), i2 = getVal('i2_mag'), ai2 = getVal('ang_i2'), au2 = getVal('ang_u2');
+    let u3 = getVal('u3_mag'), i3 = getVal('i3_mag'), ai3 = getVal('ang_i3'), au3 = getVal('ang_u3');
+
+    // Tabela e tensioneve dhe rrymave
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(0, 0, 0);
+
+    // Header i tabelës
+    doc.setFillColor(240, 245, 255);
+    doc.rect(marginLeft, currentY - 4, contentWidth, 7, 'F');
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(30, 41, 59);
+    doc.text("Faza", marginLeft + 5, currentY);
+    doc.text("Tensioni (V)", marginLeft + 30, currentY);
+    doc.text("Këndi U (°)", marginLeft + 70, currentY);
+    doc.text("Rryma (A)", marginLeft + 105, currentY);
+    doc.text("Këndi I (°)", marginLeft + 140, currentY);
+    currentY += 7;
+
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(50, 50, 50);
+
+    // L1
+    doc.text("L1", marginLeft + 5, currentY);
+    doc.text(`${u1}`, marginLeft + 30, currentY);
+    doc.text("0", marginLeft + 70, currentY);
+    doc.text(`${i1}`, marginLeft + 105, currentY);
+    doc.text(`${ai1}`, marginLeft + 140, currentY);
+    currentY += 6;
+
+    // L2
+    doc.setFillColor(248, 250, 255);
+    doc.rect(marginLeft, currentY - 4, contentWidth, 6, 'F');
+    doc.text("L2", marginLeft + 5, currentY);
+    doc.text(`${u2}`, marginLeft + 30, currentY);
+    doc.text(`${au2}`, marginLeft + 70, currentY);
+    doc.text(`${i2}`, marginLeft + 105, currentY);
+    doc.text(`${ai2}`, marginLeft + 140, currentY);
+    currentY += 6;
+
+    // L3
+    doc.text("L3", marginLeft + 5, currentY);
+    doc.text(`${u3}`, marginLeft + 30, currentY);
+    doc.text(`${au3}`, marginLeft + 70, currentY);
+    doc.text(`${i3}`, marginLeft + 105, currentY);
+    doc.text(`${ai3}`, marginLeft + 140, currentY);
+    currentY += 10;
+
+    // Fuqitë
+    doc.setDrawColor(220, 220, 220);
+    doc.setLineWidth(0.2);
+    doc.line(marginLeft, currentY - 3, marginRight, currentY - 3);
+
+    let valP = getText('val_P');
+    let valQ = getText('val_Q');
+    let valS = getText('val_S');
+    let valPF = getText('val_PF');
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.setTextColor(30, 41, 59);
+
+    doc.text("Fuqia Aktive (P):", marginLeft + 5, currentY);
+    doc.setFont("helvetica", "normal");
+    doc.text(valP, marginLeft + 50, currentY);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Fuqia Reaktive (Q):", marginLeft + 90, currentY);
+    doc.setFont("helvetica", "normal");
+    doc.text(valQ, marginLeft + 140, currentY);
+    currentY += 7;
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Fuqia Dukshme (S):", marginLeft + 5, currentY);
+    doc.setFont("helvetica", "normal");
+    doc.text(valS, marginLeft + 50, currentY);
+
+    doc.setFont("helvetica", "bold");
+    doc.text("Cos Phi (PF):", marginLeft + 90, currentY);
+    doc.setFont("helvetica", "normal");
+    doc.text(valPF, marginLeft + 140, currentY);
+    currentY += 15;
+
+    // ============================================
+    // 4. DIAGNOSTIKIMI
+    // ============================================
+    checkPage(20);
+
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(37, 99, 235);
+    doc.text("3. Diagnostikimi i Rrjetit:", marginLeft, currentY);
+    currentY += 2;
+    doc.setDrawColor(37, 99, 235);
+    doc.setLineWidth(0.3);
+    doc.line(marginLeft, currentY, 105, currentY);
+    currentY += 8;
+
+    doc.setFontSize(10);
+
+    if (typeof pdfDiagnostics === 'undefined' || !pdfDiagnostics || pdfDiagnostics.length === 0) {
+        doc.setFont("helvetica", "italic");
+        doc.setTextColor(120, 120, 120);
+        doc.text("Nuk ka te dhena per t'u analizuar. Plotesoni fushat dhe klikoni 'Analizo'.", marginLeft + 5, currentY);
+        currentY += 10;
+    } else {
+        pdfDiagnostics.forEach((al, index) => {
+            checkPage(20);
+
+            // Ngjyra sipas tipit
+            let bgColor, textColor, labelColor;
+            if (al.type === 'err') {
+                bgColor = [254, 242, 242];    // Kuqe e lehtë
+                labelColor = [220, 38, 38];    // Kuqe
+                textColor = [127, 29, 29];
+            } else if (al.type === 'warn') {
+                bgColor = [255, 251, 235];    // Verdhë e lehtë
+                labelColor = [217, 119, 6];    // Portokalli
+                textColor = [120, 53, 15];
+            } else {
+                bgColor = [236, 253, 245];    // Gjelbër e lehtë
+                labelColor = [5, 150, 105];    // Gjelbër
+                textColor = [6, 78, 59];
+            }
+
+            // Titulli i alertit
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...labelColor);
+            let titleText = `[${al.title || 'Info'}]`;
+            doc.text(titleText, marginLeft + 5, currentY);
+
+            let titleWidth = doc.getTextWidth(titleText) + 3;
+
+            // Mesazhi - me word wrap të saktë
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...textColor);
+
+            let msgStartX = marginLeft + 5 + titleWidth;
+            let availableWidth = contentWidth - titleWidth - 10;
+
+            // Sigurohu që availableWidth është pozitive
+            if (availableWidth < 50) {
+                // Nëse titulli është shumë i gjatë, vendos mesazhin në rreshtin tjetër
+                currentY += 5;
+                msgStartX = marginLeft + 10;
+                availableWidth = contentWidth - 15;
+            }
+
+            let splitMsg = doc.splitTextToSize(al.msg || '', availableWidth);
+
+            splitMsg.forEach((line, lineIdx) => {
+                if (lineIdx === 0) {
+                    doc.text(line, msgStartX, currentY);
+                } else {
+                    currentY += 4.5;
+                    checkPage(5);
+                    doc.text(line, msgStartX, currentY);
+                }
+            });
+
+            currentY += 8; // Hapësirë ndërmjet diagnostikimeve
+        });
+    }
+
+    currentY += 5;
+
+    // ============================================
+    // 5. DIAGRAMA VEKTORIALE
+    // ============================================
+    let diagramHeight = 130; // Lartësia e nevojshme për diagramën
+    checkPage(diagramHeight + 20);
+
+    doc.setFontSize(13);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(37, 99, 235);
+    doc.text("4. Diagrama Vektoriale:", marginLeft, currentY);
+    currentY += 2;
+    doc.setDrawColor(37, 99, 235);
+    doc.setLineWidth(0.3);
+    doc.line(marginLeft, currentY, 105, currentY);
+    currentY += 5;
+
+    // Kontrollo nëse canvas ekziston
+    try {
+        const canvasEl = document.getElementById('phasorCanvas') || document.querySelector('canvas');
+        if (canvasEl) {
+            let canvasImg = canvasEl.toDataURL("image/png", 1.0);
+
+            // Kontrollo nëse ka hapësirë të mjaftueshme
+            if (currentY + 125 > maxY) {
+                doc.addPage();
+                currentY = 20;
+            }
+
+            // Kuadri rreth diagramës
+            doc.setDrawColor(200, 200, 200);
+            doc.setLineWidth(0.3);
+            doc.rect(35, currentY, 140, 120);
+
+            doc.addImage(canvasImg, 'PNG', 40, currentY + 2, 130, 116);
+            currentY += 125;
+        } else {
+            doc.setFont("helvetica", "italic");
+            doc.setTextColor(150, 150, 150);
+            doc.text("Diagrama nuk u gjet.", marginLeft + 5, currentY + 10);
+            currentY += 15;
+        }
+    } catch (e) {
+        console.warn("Gabim gjate eksportimit te diagrames:", e);
+        doc.setFont("helvetica", "italic");
+        doc.setTextColor(150, 150, 150);
+        doc.text("Diagrama nuk mund te eksportohet.", marginLeft + 5, currentY + 10);
+        currentY += 15;
+    }
+
+    // ============================================
+    // 6. FOOTER
+    // ============================================
+    let totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(150, 150, 150);
+        doc.text(
+            `Faqja ${i} nga ${totalPages} | Gjeneruar automatikisht`,
+            pageWidth / 2,
+            pageHeight - 10,
+            { align: "center" }
+        );
+        // Vijë e hollë në fund
+        doc.setDrawColor(220, 220, 220);
+        doc.setLineWidth(0.2);
+        doc.line(marginLeft, pageHeight - 15, marginRight, pageHeight - 15);
+    }
+
+    // ============================================
+    // RUAJ PDF-në
+    // ============================================
+    let fileName = `Raport_${serialVal}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    doc.save(fileName);
+}
+
+window.onload = vizato;
+    </script>
+
+</body>
+</html>

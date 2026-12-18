@@ -1,52 +1,23 @@
 // ======================================================
-// KONFIGURIMET E KOLONAVE PËR DY FORMATET E EXCEL-IT
+// KONFIGURIMET E KOLONAVE PËR DY FORMATET
 // ======================================================
 
 const FORMAT_CONFIGS = {
     'ME_LN': {
-        SERIAL: 1,
-        STATION: 2,
-        TIME: 3,
-
-        I1: 5,
-        I2: 6,
-        I3: 7,
-        I_LN: 8,
-
-        U1: 9,
-        U2: 10,
-        U3: 11,
-
-        ANG_I1: 12,
-        ANG_I2: 13,
-        ANG_I3: 14,
-
-        ANG_U2: 15,
-        ANG_U3: 16,
-
+        SERIAL: 1, STATION: 2, TIME: 3,
+        I1: 5, I2: 6, I3: 7, I_LN: 8,
+        U1: 9, U2: 10, U3: 11,
+        ANG_I1: 12, ANG_I2: 13, ANG_I3: 14,
+        ANG_U2: 15, ANG_U3: 16,
         anglesRelativeToU1: true
     },
 
     'PA_LN': {
-        SERIAL: 1,
-        STATION: 2,
-        TIME: 3,
-
-        I1: 5,
-        I2: 6,
-        I3: 7,
-
-        U1: 8,
-        U2: 9,
-        U3: 10,
-
-        ANG_I1: 11,
-        ANG_I2: 12,
-        ANG_I3: 13,
-
-        ANG_U2: 14,
-        ANG_U3: 15,
-
+        SERIAL: 1, STATION: 2, TIME: 3,
+        I1: 5, I2: 6, I3: 7,
+        U1: 8, U2: 9, U3: 10,
+        ANG_I1: 11, ANG_I2: 12, ANG_I3: 13,
+        ANG_U2: 14, ANG_U3: 15,
         anglesRelativeToU1: false
     }
 };
@@ -57,18 +28,9 @@ const FORMAT_CONFIGS = {
 // ======================================================
 
 const METER_TYPE_CONFIGS = {
-
-    // E570:
-    // Krahasimi bëhet fazë për fazë:
-    // U1-I1, U2-I2, U3-I3
-
     'E570': {
         angleReference: 'PHASE'
     }
-
-    // Tipat e tjerë që nuk janë të listuar këtu
-    // përdorin mënyrën ekzistuese:
-    // U1-I1, U1-I2, U1-I3
 };
 
 
@@ -102,8 +64,10 @@ let pdfDiagnostics = [];
 let currentFormat = 'PA_LN';
 let currentIDX = FORMAT_CONFIGS['PA_LN'];
 
-let currentMeterType = 'LG';
+// Tipi fillestar i njehsorit.
+let currentMeterType = '-';
 
+// Modaliteti fillestar i krahasimit.
 let currentAngleReference = 'U1';
 
 let canvas, ctx;
@@ -209,7 +173,8 @@ function populloDropdowns() {
 
     // GRUPI TARIFOR
 
-    grupiSelect.innerHTML = '<option value="ALL">- Të gjitha -</option>';
+    grupiSelect.innerHTML =
+        '<option value="ALL">- Të gjitha -</option>';
 
     Array.from(grupeSet).sort().forEach(g => {
 
@@ -226,7 +191,8 @@ function populloDropdowns() {
 
     // KONSTANTA
 
-    konstantaSelect.innerHTML = '<option value="ALL">- Të gjitha -</option>';
+    konstantaSelect.innerHTML =
+        '<option value="ALL">- Të gjitha -</option>';
 
     Array.from(konstanteSet)
         .sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0))
@@ -251,9 +217,11 @@ function populloDropdowns() {
 
 function filtriBannerNdryshoi() {
 
-    selectedGrupi = document.getElementById('b_grupi_select').value;
+    selectedGrupi =
+        document.getElementById('b_grupi_select').value;
 
-    selectedKonstanta = document.getElementById('b_konstanta_select').value;
+    selectedKonstanta =
+        document.getElementById('b_konstanta_select').value;
 
     aplikoFiltratKryesore();
 
@@ -286,6 +254,7 @@ function filtriBannerNdryshoi() {
 
 // ======================================================
 // LOGJIKA QENDRORE E FILTRIMIT
+// STATUS + GRUP + KONSTANTË
 // ======================================================
 
 function aplikoFiltratKryesore() {
@@ -371,7 +340,7 @@ function getRowValue(rowObj, keywords) {
 
 
 // ======================================================
-// KËRKIMI NGA BANNER-I
+// KËRKIMI ME SHKRIM NGA BANNER
 // ======================================================
 
 function kerkoNgaBanner(fieldName, query) {
@@ -534,6 +503,7 @@ function azhurnoTopBanner() {
         typeEl.textContent = currentMeterType;
     }
 
+
     const setVal = (id, val) => {
 
         const el = document.getElementById(id);
@@ -549,6 +519,7 @@ function azhurnoTopBanner() {
         }
 
     };
+
 
     setVal(
         'b_distrikti',
@@ -575,6 +546,7 @@ function azhurnoTopBanner() {
         );
 
     }
+
 
     setVal('b_njehsori', njehVal);
 
@@ -603,10 +575,7 @@ function azhurnoTopBanner() {
 
     setVal(
         'b_ts',
-        getRowValue(
-            currentRowData,
-            ['emri i ts', 'ts', 'trafostacion']
-        )
+        getRowValue(currentRowData, ['emri i ts', 'ts', 'trafostacion'])
     );
 
 }
@@ -668,6 +637,9 @@ function getRelativeAngle(angI, angU) {
 }
 
 
+// Kthimi i këndit në formatin 0°–360°.
+// P.sh. -60° paraqitet si 300°.
+
 function normalizoKendin(angle) {
 
     return ((angle % 360) + 360) % 360;
@@ -689,7 +661,7 @@ function nxirrTipinNgaEmri(fileName) {
         .split(/\s*[-–—]\s*/)[0]
         .trim();
 
-    return pjesaPare || 'LG';
+    return pjesaPare || '-';
 
 }
 
@@ -702,23 +674,13 @@ function caktoTipinENjehsorit(fileName) {
 
     currentMeterType = nxirrTipinNgaEmri(fileName);
 
-    const typeKey = currentMeterType.toUpperCase();
-
-    const typeConfig = METER_TYPE_CONFIGS[typeKey];
+    const typeConfig =
+        METER_TYPE_CONFIGS[currentMeterType.toUpperCase()];
 
     currentAngleReference = typeConfig
         ? typeConfig.angleReference
         : 'U1';
 
-
-    const typeEl = document.getElementById('b_tipi');
-
-    if (typeEl) {
-        typeEl.textContent = currentMeterType;
-    }
-
-
-    // Etiketat ndryshojnë sipas mënyrës së krahasimit.
 
     const labels = currentAngleReference === 'PHASE'
         ? ['I1-U1', 'I2-U2', 'I3-U3']
@@ -739,18 +701,19 @@ function caktoTipinENjehsorit(fileName) {
 
     });
 
+
+    const typeEl = document.getElementById('b_tipi');
+
+    if (typeEl) {
+        typeEl.textContent = currentMeterType;
+    }
+
 }
 
 
 // ======================================================
-// KËNDET ABSOLUTE TË RRYMAVE
+// KËNDET ABSOLUTE TË RRYMAVE NGA EXCEL
 // ======================================================
-
-// Excel-i mund t'i japë këndet në dy forma:
-// 1. Kënde absolute ndaj U1.
-// 2. Kënde relative ndaj tensionit përkatës.
-//
-// Për vizatim i kthejmë gjithmonë në kënde absolute.
 
 function merrKendetAbsoluteTeRrymave(
     angI1Raw,
@@ -774,6 +737,7 @@ function merrKendetAbsoluteTeRrymave(
 
     }
 
+
     return [
 
         normalizoKendin(angI1Raw),
@@ -788,50 +752,7 @@ function merrKendetAbsoluteTeRrymave(
 
 
 // ======================================================
-// KRAHASIMI I KËNDEVE RRYMË-TENSION
-// ======================================================
-
-function llogaritKendetRrymeTension(
-    kendetAbsolute,
-    angU2,
-    angU3
-) {
-
-    // E570:
-    // U1-I1, U2-I2, U3-I3
-
-    if (currentAngleReference === 'PHASE') {
-
-        return [
-
-            getRelativeAngle(kendetAbsolute[0], 0),
-
-            getRelativeAngle(kendetAbsolute[1], angU2),
-
-            getRelativeAngle(kendetAbsolute[2], angU3)
-
-        ];
-
-    }
-
-    // Tipat ekzistues:
-    // U1-I1, U1-I2, U1-I3
-
-    return [
-
-        getRelativeAngle(kendetAbsolute[0], 0),
-
-        getRelativeAngle(kendetAbsolute[1], 0),
-
-        getRelativeAngle(kendetAbsolute[2], 0)
-
-    ];
-
-}
-
-
-// ======================================================
-// KËNDET QË SHFAQEN NË INPUT-E
+// KËNDET QË SHFAQEN NË FUSHAT INPUT
 // ======================================================
 
 function merrKendetPerFushat(
@@ -842,21 +763,26 @@ function merrKendetPerFushat(
 
     if (currentAngleReference === 'PHASE') {
 
-        return llogaritKendetRrymeTension(
-            kendetAbsolute,
-            angU2,
-            angU3
-        );
+        return [
+
+            normalizoKendin(kendetAbsolute[0]),
+
+            normalizoKendin(kendetAbsolute[1] - angU2),
+
+            normalizoKendin(kendetAbsolute[2] - angU3)
+
+        ];
 
     }
 
-    return kendetAbsolute;
+
+    return kendetAbsolute.map(normalizoKendin);
 
 }
 
 
 // ======================================================
-// KTHIMI I KËNDEVE TË INPUT-EVE NË KËNDE ABSOLUTE
+// KTHIMI I KËNDEVE NË KËNDE ABSOLUTE PËR DIAGRAM
 // ======================================================
 
 function merrKendetAbsoluteNgaFushat(
@@ -879,13 +805,14 @@ function merrKendetAbsoluteNgaFushat(
 
     }
 
+
     return kendetNeFusha.map(normalizoKendin);
 
 }
 
 
 // ======================================================
-// KËNDET PËR LLOGARITJEN E cosφ
+// KËNDET PËR LLOGARITJE
 // ======================================================
 
 function merrKendetPerLlogaritje(kendetNeFusha) {
@@ -913,7 +840,6 @@ if (excelFileInput) {
 
 
         // Leximi automatik i tipit nga emri i fajllit.
-
         caktoTipinENjehsorit(file.name);
 
 
@@ -954,8 +880,6 @@ if (excelFileInput) {
             );
 
 
-            // Detektimi automatik i formatit të të dhënave.
-
             currentFormat = detektoFormat(headers);
 
             currentIDX = FORMAT_CONFIGS[currentFormat];
@@ -990,12 +914,11 @@ if (excelFileInput) {
 
 
             if (excelData.length > 0) {
-
                 loadRow(0);
-
             }
 
         };
+
 
         reader.readAsArrayBuffer(file);
 
@@ -1030,9 +953,7 @@ function komentoKolonen() {
         excelData.forEach((row, idx) => {
 
             if (row[colName]) {
-
                 rowComments[idx] = String(row[colName]);
-
             }
 
         });
@@ -1132,7 +1053,7 @@ function klasifikoDetajuar(row) {
     );
 
 
-    const currentAnglesAbsolute = merrKendetAbsoluteTeRrymave(
+    const kendetAbsolute = merrKendetAbsoluteTeRrymave(
         angI1_raw,
         angI2_raw,
         angI3_raw,
@@ -1141,15 +1062,50 @@ function klasifikoDetajuar(row) {
     );
 
 
-    const [
-        phi1_rel,
-        phi2_rel,
-        phi3_rel
-    ] = llogaritKendetRrymeTension(
-        currentAnglesAbsolute,
-        angU2,
-        angU3
-    );
+    let phi1_rel, phi2_rel, phi3_rel;
+
+
+    if (currentAngleReference === 'PHASE') {
+
+        // E570:
+        // U1-I1, U2-I2, U3-I3.
+
+        phi1_rel = getRelativeAngle(
+            kendetAbsolute[0],
+            0
+        );
+
+        phi2_rel = getRelativeAngle(
+            kendetAbsolute[1],
+            angU2
+        );
+
+        phi3_rel = getRelativeAngle(
+            kendetAbsolute[2],
+            angU3
+        );
+
+    } else {
+
+        // Tipat ekzistues:
+        // U1-I1, U1-I2, U1-I3.
+
+        phi1_rel = getRelativeAngle(
+            kendetAbsolute[0],
+            0
+        );
+
+        phi2_rel = getRelativeAngle(
+            kendetAbsolute[1],
+            0
+        );
+
+        phi3_rel = getRelativeAngle(
+            kendetAbsolute[2],
+            0
+        );
+
+    }
 
 
     const messages = [];
@@ -1159,7 +1115,7 @@ function klasifikoDetajuar(row) {
     let hasWarning = false;
 
 
-    // ASIMETRIA E TENSIONEVE
+    // TENSIONET
 
     const maxU = Math.max(u1, u2, u3);
 
@@ -1187,7 +1143,7 @@ function klasifikoDetajuar(row) {
     }
 
 
-    // ASIMETRIA E RRYMAVE
+    // RRYMAT
 
     const maxI = Math.max(i1, i2, i3);
 
@@ -1249,8 +1205,7 @@ function klasifikoDetajuar(row) {
                 hasError = true;
 
                 messages.push(
-                    `${p.name}: CT i Kthyer mbrapsht! ` +
-                    `(Këndi: ${p.phi.toFixed(1)}°)`
+                    `${p.name}: CT i Kthyer mbrapsht! (Këndi: ${p.phi.toFixed(1)}°)`
                 );
 
             }
@@ -1285,20 +1240,14 @@ function klasifikoDetajuar(row) {
     let status = 'ok';
 
     if (hasError) {
-
         status = 'error';
-
     } else if (hasWarning) {
-
         status = 'warning';
-
     }
 
 
     if (messages.length === 0) {
-
         messages.push("Gjendje e rregullt operimi.");
-
     }
 
 
@@ -1320,9 +1269,7 @@ function setFilter(filterType) {
 
 
     document.querySelectorAll('.f-btn').forEach(btn => {
-
         btn.classList.remove('active');
-
     });
 
 
@@ -1335,7 +1282,6 @@ function setFilter(filterType) {
                     ? 'warn'
                     : 'ok'}`
     );
-
 
     if (btn) {
         btn.classList.add('active');
@@ -1377,9 +1323,7 @@ function setFilter(filterType) {
 
 
     if (filteredIndices.includes(currentRowIndex)) {
-
         targetIdx = currentRowIndex;
-
     }
 
 
@@ -1541,7 +1485,7 @@ function loadRow(index) {
     );
 
 
-    const currentAnglesAbsolute = merrKendetAbsoluteTeRrymave(
+    const kendetAbsolute = merrKendetAbsoluteTeRrymave(
         angI1_raw,
         angI2_raw,
         angI3_raw,
@@ -1555,7 +1499,7 @@ function loadRow(index) {
         angI2_fromU1,
         angI3_fromU1
     ] = merrKendetPerFushat(
-        currentAnglesAbsolute,
+        kendetAbsolute,
         angU2,
         angU3
     );
@@ -1563,20 +1507,26 @@ function loadRow(index) {
 
     // TENSIONET
 
-    document.getElementById('u1').value = u1.toFixed(2);
+    document.getElementById('u1').value =
+        u1.toFixed(2);
 
-    document.getElementById('u2').value = u2.toFixed(2);
+    document.getElementById('u2').value =
+        u2.toFixed(2);
 
-    document.getElementById('u3').value = u3.toFixed(2);
+    document.getElementById('u3').value =
+        u3.toFixed(2);
 
 
     // RRYMAT
 
-    document.getElementById('i1').value = i1.toFixed(2);
+    document.getElementById('i1').value =
+        i1.toFixed(2);
 
-    document.getElementById('i2').value = i2.toFixed(2);
+    document.getElementById('i2').value =
+        i2.toFixed(2);
 
-    document.getElementById('i3').value = i3.toFixed(2);
+    document.getElementById('i3').value =
+        i3.toFixed(2);
 
 
     // KËNDET E TENSIONEVE
@@ -1849,7 +1799,7 @@ function vizato() {
     ctx.restore();
 
 
-    // VLERAT E TENSIONEVE
+    // TENSIONET
 
     const u1Val = Math.abs(
         parseFloat(document.getElementById('u1').value) || 0
@@ -1864,7 +1814,7 @@ function vizato() {
     );
 
 
-    // VLERAT E RRYMAVE
+    // RRYMAT
 
     const i1Val = Math.abs(
         parseFloat(document.getElementById('i1').value) || 0
@@ -1890,7 +1840,7 @@ function vizato() {
     ) || 240;
 
 
-    // KËNDET E RRYMAVE NË INPUT
+    // KËNDET E RRYMAVE NË FUSHA
 
     const angI1Input = parseFloat(
         document.getElementById('ang_i1').value
@@ -1912,7 +1862,7 @@ function vizato() {
     const angU3 = angU1U3;
 
 
-    // KTHIMI NË KËNDE ABSOLUTE PËR DIAGRAMIN
+    // KTHIMI NË KËNDE ABSOLUTE PËR DIAGRAM
 
     const [
         angI1,
@@ -2008,6 +1958,8 @@ function vizato() {
             const labelOffset = 18;
 
 
+            // Zhvendosje anësore për të shmangur mbivendosjen.
+
             const tx =
                 x +
                 labelOffset * Math.cos(rad) +
@@ -2039,6 +1991,8 @@ function vizato() {
 
             const cornerRadius = 5;
 
+
+            // Sfondi i tejdukshëm.
 
             ctx.beginPath();
 
@@ -2088,9 +2042,7 @@ function vizato() {
     }
 
 
-    // ==================================================
     // NGJYRAT E ETIKETAVE
-    // ==================================================
 
     const voltageLabelBg =
         'rgba(219, 234, 254, 0.78)';
@@ -2261,9 +2213,11 @@ function kalkuloFuqine() {
         phi1,
         phi2,
         phi3
-    ] = merrKendetPerLlogaritje(
-        [angI1, angI2, angI3]
-    );
+    ] = merrKendetPerLlogaritje([
+        angI1,
+        angI2,
+        angI3
+    ]);
 
 
     // FUQIA AKTIVE
@@ -2390,9 +2344,11 @@ function diagnostikoRrjetin() {
         phi1,
         phi2,
         phi3
-    ] = merrKendetPerLlogaritje(
-        [angI1, angI2, angI3]
-    );
+    ] = merrKendetPerLlogaritje([
+        angI1,
+        angI2,
+        angI3
+    ]);
 
 
     // FUNKSIONI PËR SHTIMIN E NJOFTIMEVE
@@ -2775,7 +2731,7 @@ function shkarkoPDF() {
 
     const angleReportLabel =
         currentAngleReference === 'PHASE'
-            ? 'Këndet I ndaj fazës përkatëse [°]:'
+            ? 'Këndet I ndaj fazës [°]:'
             : 'Këndet I ndaj U1 [°]:';
 
 

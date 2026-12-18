@@ -64,10 +64,7 @@ let pdfDiagnostics = [];
 let currentFormat = 'PA_LN';
 let currentIDX = FORMAT_CONFIGS['PA_LN'];
 
-// Tipi fillestar i njehsorit.
 let currentMeterType = '-';
-
-// Modaliteti fillestar i krahasimit.
 let currentAngleReference = 'U1';
 
 let canvas, ctx;
@@ -130,9 +127,7 @@ function inicializoBannerSearch() {
         });
 
         input.addEventListener('blur', function () {
-
             setTimeout(azhurnoTopBanner, 150);
-
         });
 
     });
@@ -147,11 +142,9 @@ function inicializoBannerSearch() {
 function populloDropdowns() {
 
     const grupiSelect = document.getElementById('b_grupi_select');
-
     const konstantaSelect = document.getElementById('b_konstanta_select');
 
     const grupeSet = new Set();
-
     const konstanteSet = new Set();
 
     excelData.forEach(row => {
@@ -208,6 +201,81 @@ function populloDropdowns() {
 
         });
 
+
+    // PËRDITËSO INFORMACIONIN AKTUAL
+
+    azhurnoVleratAktualeNeFiltra();
+
+}
+
+
+// ======================================================
+// SHFAQJA E GRUPIT TARIFOR DHE KONSTANTËS AKTUALE
+// ======================================================
+
+function azhurnoVleratAktualeNeFiltra() {
+
+    const grupiSelect = document.getElementById('b_grupi_select');
+
+    const konstantaSelect = document.getElementById('b_konstanta_select');
+
+    if (!grupiSelect || !konstantaSelect) return;
+
+
+    // Marrja e vlerave nga njehsori aktual.
+
+    const grupiAktual = String(
+        getRowValue(currentRowData, ['grupi', 'tarifor']) || '-'
+    ).trim();
+
+    const konstantaAktuale = String(
+        getRowValue(currentRowData, ['konstant']) || '-'
+    ).trim();
+
+
+    // Gjej opsionin "Të gjitha" te grupi tarifor.
+
+    const allGrupiOption = Array.from(grupiSelect.options)
+        .find(option => option.value === 'ALL');
+
+
+    // Gjej opsionin "Të gjitha" te konstanta.
+
+    const allKonstantaOption = Array.from(konstantaSelect.options)
+        .find(option => option.value === 'ALL');
+
+
+    // Përditëso tekstin e grupit tarifor.
+
+    if (allGrupiOption) {
+
+        allGrupiOption.textContent =
+            grupiAktual && grupiAktual !== '-'
+                ? `- Të gjitha - | Aktual: ${grupiAktual}`
+                : '- Të gjitha -';
+
+    }
+
+
+    // Përditëso tekstin e konstantës.
+
+    if (allKonstantaOption) {
+
+        allKonstantaOption.textContent =
+            konstantaAktuale && konstantaAktuale !== '-'
+                ? `- Të gjitha - | Aktual: ${konstantaAktuale}`
+                : '- Të gjitha -';
+
+    }
+
+
+    // Ruaj filtrat që përdoruesi ka zgjedhur.
+    // Nuk ndryshohet vlera ALL ose ndonjë filtër tjetër.
+
+    grupiSelect.value = selectedGrupi;
+
+    konstantaSelect.value = selectedKonstanta;
+
 }
 
 
@@ -223,7 +291,9 @@ function filtriBannerNdryshoi() {
     selectedKonstanta =
         document.getElementById('b_konstanta_select').value;
 
+
     aplikoFiltratKryesore();
+
 
     if (filteredIndices.length > 0) {
 
@@ -268,6 +338,7 @@ function aplikoFiltratKryesore() {
             rowStatuses[idx] === currentStatusFilter
         );
 
+
         const rGrupi = String(
             getRowValue(row, ['grupi', 'tarifor']) || ''
         ).trim();
@@ -276,6 +347,7 @@ function aplikoFiltratKryesore() {
             selectedGrupi === 'ALL' ||
             rGrupi === selectedGrupi
         );
+
 
         const rKonst = String(
             getRowValue(row, ['konstant']) || ''
@@ -286,13 +358,13 @@ function aplikoFiltratKryesore() {
             rKonst === selectedKonstanta
         );
 
+
         if (matchesStatus && matchesGrupi && matchesKonst) {
-
             filteredIndices.push(idx);
-
         }
 
     });
+
 
     const slider = document.getElementById('rowSlider');
 
@@ -340,7 +412,7 @@ function getRowValue(rowObj, keywords) {
 
 
 // ======================================================
-// KËRKIMI ME SHKRIM NGA BANNER
+// KËRKIMI NGA BANNER-I
 // ======================================================
 
 function kerkoNgaBanner(fieldName, query) {
@@ -355,6 +427,7 @@ function kerkoNgaBanner(fieldName, query) {
 
     }
 
+
     if (!query || query.trim() === "" || query.trim() === "-") {
 
         azhurnoTopBanner();
@@ -363,11 +436,13 @@ function kerkoNgaBanner(fieldName, query) {
 
     }
 
+
     const q = query.trim().toLowerCase();
 
     const total = excelData.length;
 
     let foundIdx = -1;
+
 
     const fieldKeywords = {
 
@@ -399,6 +474,7 @@ function kerkoNgaBanner(fieldName, query) {
         ]
 
     };
+
 
     const keywords = fieldKeywords[fieldName] || [fieldName];
 
@@ -529,6 +605,7 @@ function azhurnoTopBanner() {
 
     let njehVal = '-';
 
+
     if (
         currentIDX &&
         currentRowData &&
@@ -637,8 +714,7 @@ function getRelativeAngle(angI, angU) {
 }
 
 
-// Kthimi i këndit në formatin 0°–360°.
-// P.sh. -60° paraqitet si 300°.
+// Kthen këndin në formatin 0°–360°.
 
 function normalizoKendin(angle) {
 
@@ -839,7 +915,8 @@ if (excelFileInput) {
         if (!file) return;
 
 
-        // Leximi automatik i tipit nga emri i fajllit.
+        // Tipi merret nga pjesa e parë e emrit të fajllit.
+
         caktoTipinENjehsorit(file.name);
 
 
@@ -1018,11 +1095,16 @@ function klasifikoDetajuar(row) {
 
 
     const u1 = getVal(currentIDX.U1);
+
     const u2 = getVal(currentIDX.U2);
+
     const u3 = getVal(currentIDX.U3);
 
+
     const i1 = getVal(currentIDX.I1);
+
     const i2 = getVal(currentIDX.I2);
+
     const i3 = getVal(currentIDX.I3);
 
 
@@ -1067,9 +1149,6 @@ function klasifikoDetajuar(row) {
 
     if (currentAngleReference === 'PHASE') {
 
-        // E570:
-        // U1-I1, U2-I2, U3-I3.
-
         phi1_rel = getRelativeAngle(
             kendetAbsolute[0],
             0
@@ -1086,9 +1165,6 @@ function klasifikoDetajuar(row) {
         );
 
     } else {
-
-        // Tipat ekzistues:
-        // U1-I1, U1-I2, U1-I3.
 
         phi1_rel = getRelativeAngle(
             kendetAbsolute[0],
@@ -1444,17 +1520,28 @@ function loadRow(index) {
     currentRowData = row;
 
 
+    // PËRDITËSIMI I GRUPIT TARIFOR DHE KONSTANTËS
+    // PËR NJEHSORIN AKTUAL
+
+    azhurnoVleratAktualeNeFiltra();
+
+
     const getVal = (idx) => Math.abs(
         parseFloat(row[originalHeaders[idx]]) || 0
     );
 
 
     const u1 = getVal(currentIDX.U1);
+
     const u2 = getVal(currentIDX.U2);
+
     const u3 = getVal(currentIDX.U3);
 
+
     const i1 = getVal(currentIDX.I1);
+
     const i2 = getVal(currentIDX.I2);
+
     const i3 = getVal(currentIDX.I3);
 
 
@@ -1688,7 +1775,6 @@ function vizato() {
 
 
     // VIJAT RADIALE ÇDO 20°
-    // SHUMË TË HOLLËTA DHE TË TRANSPARENTA
 
     for (let deg = 0; deg < 360; deg += 20) {
 
@@ -1718,7 +1804,6 @@ function vizato() {
 
 
     // BOSHTI X DHE Y
-    // PAK MË TË THEKSUARA
 
     ctx.beginPath();
 
@@ -1880,9 +1965,7 @@ function vizato() {
     const rI = radius * 0.60;
 
 
-    // ==================================================
     // FUNKSIONI I VIZATIMIT TË VEKTORIT
-    // ==================================================
 
     function vizatoVektor(
         angleDeg,
@@ -1958,8 +2041,6 @@ function vizato() {
             const labelOffset = 18;
 
 
-            // Zhvendosje anësore për të shmangur mbivendosjen.
-
             const tx =
                 x +
                 labelOffset * Math.cos(rad) +
@@ -1991,8 +2072,6 @@ function vizato() {
 
             const cornerRadius = 5;
 
-
-            // Sfondi i tejdukshëm.
 
             ctx.beginPath();
 
@@ -2187,15 +2266,6 @@ function kalkuloFuqine() {
     );
 
 
-    const angU2 = parseFloat(
-        document.getElementById('ang_u1_u2').value
-    ) || 120;
-
-    const angU3 = parseFloat(
-        document.getElementById('ang_u1_u3').value
-    ) || 240;
-
-
     const angI1 = parseFloat(
         document.getElementById('ang_i1').value
     ) || 0;
@@ -2231,7 +2301,6 @@ function kalkuloFuqine() {
     const p3 =
         u3 * i3 * Math.cos(phi3 * Math.PI / 180);
 
-
     const pTot = (p1 + p2 + p3) / 1000;
 
 
@@ -2245,7 +2314,6 @@ function kalkuloFuqine() {
 
     const q3 =
         u3 * i3 * Math.sin(phi3 * Math.PI / 180);
-
 
     const qTot = (q1 + q2 + q3) / 1000;
 
@@ -2318,15 +2386,6 @@ function diagnostikoRrjetin() {
     );
 
 
-    const angU2 = parseFloat(
-        document.getElementById('ang_u1_u2').value
-    ) || 120;
-
-    const angU3 = parseFloat(
-        document.getElementById('ang_u1_u3').value
-    ) || 240;
-
-
     const angI1 = parseFloat(
         document.getElementById('ang_i1').value
     ) || 0;
@@ -2350,8 +2409,6 @@ function diagnostikoRrjetin() {
         angI3
     ]);
 
-
-    // FUNKSIONI PËR SHTIMIN E NJOFTIMEVE
 
     const addAlert = (type, title, msg) => {
 
@@ -2545,8 +2602,6 @@ function shkarkoPDF() {
     const doc = new jsPDF('p', 'mm', 'a4');
 
 
-    // HEADER
-
     doc.setFillColor(30, 41, 59);
 
     doc.rect(0, 0, 210, 24, 'F');
@@ -2586,8 +2641,6 @@ function shkarkoPDF() {
 
     let y = 32;
 
-
-    // TË DHËNAT E NJEHSORIT
 
     const serial =
         document.getElementById('b_njehsori').value || '-';
@@ -2735,7 +2788,11 @@ function shkarkoPDF() {
             : 'Këndet I ndaj U1 [°]:';
 
 
-    doc.text(angleReportLabel, 20, y + 5);
+    doc.text(
+        angleReportLabel,
+        20,
+        y + 5
+    );
 
     doc.text(angI1, 70, y + 5);
 

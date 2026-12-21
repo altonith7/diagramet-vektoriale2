@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagramet Vektoriale - MT</title>
+    <title>Diagramet Vektoriale - Filter Edition</title>
     <!-- GOOGLE FONT INTER (PËR TË PARANDALUAR TIMES NEW ROMAN) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3.3">
+    <link rel="stylesheet" href="style.css?v=3.4">
     <!-- SheetJS për leximin e Excel-it -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <!-- jsPDF për gjenerimin e PDF-it -->
@@ -16,7 +16,7 @@
 </head>
 <body>
 
-    <!-- TOP BANNER -->
+    <!-- TOP BANNER (ME DIZAJNIN E ERRËT DHE FILTRA DROPDOWN) -->
     <div class="top-banner-wrapper" id="topBanner">
         <div class="top-banner">
 
@@ -32,7 +32,7 @@
                 <input type="text" class="banner-input" id="b_distrikti" value="-" title="Kliko për të kërkuar Distriktin (Enter)" data-field="distrikti">
             </div>
 
-            <!-- NJEHSORI -->
+            <!-- NJEHSORI ME BUTONA NAVIGIMI ◄ ► -->
             <div class="banner-item banner-item-meter">
                 <span class="banner-lbl">NJEHSORI</span>
                 <div class="banner-meter-control">
@@ -66,7 +66,7 @@
                 <input type="text" class="banner-input" id="b_ts" value="-" title="Kërko Trafostacionin (Enter)" data-field="ts">
             </div>
 
-            <!-- GR. TARIFOR -->
+            <!-- GR. TARIFOR (DROPDOWN FILTER + VLERA AKTUALE) -->
             <div class="banner-item">
                 <span class="banner-lbl">GR. TARIFOR</span>
                 <select class="banner-select" id="b_grupi_select" onchange="filtriBannerNdryshoi()" title="Filtro sipas Grupit">
@@ -75,7 +75,7 @@
                 <span class="banner-current-info" id="currentGrupiInfo">Gr. tarifor: -</span>
             </div>
 
-            <!-- KONSTANTA -->
+            <!-- KONSTANTA (DROPDOWN FILTER + VLERA AKTUALE) -->
             <div class="banner-item">
                 <span class="banner-lbl">KONSTANTA</span>
                 <select class="banner-select" id="b_konstanta_select" onchange="filtriBannerNdryshoi()" title="Filtro sipas Konstantës">
@@ -87,38 +87,29 @@
         </div>
     </div>
 
-    <!-- CONTAINER KRYESOR -->
     <div class="container">
 
-        <!-- KOLONA MAJTAS -->
+        <!-- KOLONA MAJTAS: Leximi i Excel-it dhe Vlerat Elektrike -->
         <div class="panel">
 
-            <!-- LEXO MATJET EXCEL -->
             <div class="card card-upload">
                 <div class="card-header header-dark">LEXO MATJET (EXCEL)</div>
                 <div class="card-body">
                     <input type="file" id="excelFile" accept=".xlsx, .xls" class="file-input">
-
                     <div class="search-group">
                         <input type="text" id="njehsoriInput" placeholder="Kërko Njehsorin..." autocomplete="off">
                         <button class="btn btn-primary" onclick="kerkoNjehsorin()">Kërko</button>
                     </div>
 
-                    <!-- NAVIGIMI -->
                     <div class="nav-controls" id="navControls" style="display: none;">
                         <div class="nav-buttons">
                             <button class="nav-btn" onclick="prevRow()">◄</button>
                             <input type="range" id="rowSlider" min="1" max="1" value="1" oninput="sliderChanged(this.value)">
                             <button class="nav-btn" onclick="nextRow()">►</button>
                         </div>
-
                         <div class="nav-indicator">
-                            Rreshti:
-                            <input type="number" id="manualRowInput" min="1" value="1" onchange="jumpToRow(this.value)">
-                            /
-                            <span id="totalRows">0</span>
+                            Rreshti: <input type="number" id="manualRowInput" min="1" value="1" onchange="jumpToRow(this.value)"> / <span id="totalRows">0</span>
                         </div>
-
                         <div class="nav-status-info">
                             Njehsori: <strong id="lblNjehsori">-</strong>
                         </div>
@@ -215,8 +206,10 @@
             <button class="btn btn-block btn-primary" onclick="perditesoManualisht()">Përditëso Grafikun</button>
         </div>
 
-        <!-- KOLONA NË MES - DIAGRAMI -->
+        <!-- KOLONA NE MES: Numri i Njehsorit + Diagrami Vektorial -->
         <div class="panel canvas-panel">
+
+            <!-- HAPËSIRA E RE DHE E QARTË MBI DIAGRAM -->
             <div class="canvas-meter-badge">
                 <span class="cmb-title">⚡ NJEHSORI AKTUAL:</span>
                 <span class="cmb-value" id="badgeMeterNumber">-</span>
@@ -227,7 +220,7 @@
             </div>
         </div>
 
-        <!-- KOLONA DJATHTAS -->
+        <!-- KOLONA DJATHAS: Filtri, Fuqia dhe Diagnostikimi -->
         <div class="panel">
 
             <!-- FILTRI DHE STATISTIKAT -->
@@ -312,6 +305,6 @@
 
     </div>
 
-    <script src="script.js?v=4.1"></script>
+    <script src="script.js?v=4.2"></script>
 </body>
 </html>

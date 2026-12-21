@@ -128,7 +128,7 @@ function populloDropdowns() {
             konstantaSelect.appendChild(opt);
         });
 
-    // Popullo vlerat aktuale poshtë dropdown-eve.
+    // Shfaq vlerat aktuale poshte dropdown-eve, pa i ndryshuar filtrat.
     azhurnoVleratAktualeNeFiltra();
 }
 
@@ -145,15 +145,24 @@ function azhurnoVleratAktualeNeFiltra() {
         getKonstanta(currentRowData) || '-'
     ).trim();
 
-    if (grupiInfo) {
-        grupiInfo.textContent = `Gr. tarifor: ${grupiAktual || '-'}`;
+    // Etiketa ruhet me ngjyrë normale, ndërsa vlera pas dy pikave me ngjyrë të kaltër.
+    function vendosInfo(element, etiketa, vlere) {
+        if (!element) return;
+
+        const valueSpan = document.createElement('span');
+        valueSpan.className = 'banner-current-value';
+        valueSpan.textContent = vlere || '-';
+
+        element.replaceChildren(
+            document.createTextNode(etiketa),
+            valueSpan
+        );
     }
 
-    if (konstantaInfo) {
-        konstantaInfo.textContent = `Konstanta: ${konstantaAktuale || '-'}`;
-    }
+    vendosInfo(grupiInfo, 'Gr. tarifor: ', grupiAktual);
+    vendosInfo(konstantaInfo, 'Konstanta: ', konstantaAktuale);
 
-    // Sigurohu qe dropdown-et mbajne filtrat e zgjedhur nga perdoruesi.
+    // Sigurohu që dropdown-et i ruajnë filtrat e zgjedhur nga përdoruesi.
     const grupiSelect = document.getElementById('b_grupi_select');
     const konstantaSelect = document.getElementById('b_konstanta_select');
 
@@ -212,15 +221,9 @@ function aplikoFiltratKryesore() {
     });
 
     const slider = document.getElementById('rowSlider');
+    slider.max = Math.max(1, filteredIndices.length);
 
-    if (slider) {
-        slider.max = Math.max(1, filteredIndices.length);
-    }
-
-    const totalRows = document.getElementById('totalRows');
-    if (totalRows) {
-        totalRows.textContent = filteredIndices.length;
-    }
+    document.getElementById('totalRows').textContent = filteredIndices.length;
 }
 
 function getRowValue(rowObj, keywords) {
@@ -245,28 +248,18 @@ function getRowValue(rowObj, keywords) {
     return '-';
 }
 
-// Lexim direkt nga kolonat e Excel-it:
-// T = Grupi tarifor, U = Konstanta.
-// Indekset në JavaScript fillojnë nga 0:
-// T -> 19, U -> 20.
+// Lexim direkt nga kolonat e Excel-it: T = Grupi tarifor, U = Konstanta.
+// Indekset në JavaScript fillojnë nga 0: T -> 19, U -> 20.
 function getExcelColumnValue(rowObj, columnIndex, fallbackKeywords = []) {
     if (!rowObj) return '-';
 
     const header = originalHeaders[columnIndex];
 
     // Rruga kryesore: përdor titullin e kolonës në pozicionin e saktë të Excel-it.
-    if (
-        header !== undefined &&
-        header !== null &&
-        String(header).trim() !== ''
-    ) {
+    if (header !== undefined && header !== null && String(header).trim() !== '') {
         const value = rowObj[header];
 
-        if (
-            value !== undefined &&
-            value !== null &&
-            String(value).trim() !== ''
-        ) {
+        if (value !== undefined && value !== null && String(value).trim() !== '') {
             return value;
         }
 
@@ -435,7 +428,7 @@ function azhurnoTopBanner() {
 
     setVal('b_njehsori', njehVal);
 
-    // Vendos numrin e njehsorit edhe mbi diagramin rrethor.
+    // Vendos numrin e njehsorit edhe mbi diagramin rrethor
     const badgeEl = document.getElementById('badgeMeterNumber');
 
     if (badgeEl) {
@@ -521,13 +514,7 @@ function caktoTipinENjehsorit(fileName) {
 }
 
 // Kthen kendin e rrymes nga formati i Excel-it ne kend absolut ndaj U1.
-function merrKendetAbsoluteTeRrymave(
-    angI1Raw,
-    angI2Raw,
-    angI3Raw,
-    angU2,
-    angU3
-) {
+function merrKendetAbsoluteTeRrymave(angI1Raw, angI2Raw, angI3Raw, angU2, angU3) {
     if (currentIDX.anglesRelativeToU1) {
         return [
             normalizoKendin(angI1Raw),
@@ -634,7 +621,7 @@ if (excelFileInput) {
             komentoKolonen();
             klasifikoTeGjitha();
 
-            // Mbush dropdowns e grupit dhe konstantës.
+            // Mbush dropdowns e grupit dhe konstantës
             populloDropdowns();
 
             document.getElementById('navControls').style.display = 'block';
@@ -673,6 +660,7 @@ function komentoKolonen() {
         });
     }
 }
+
 function klasifikoTeGjitha() {
     rowStatuses = [];
     const counts = { error: 0, warning: 0, ok: 0 };
@@ -1007,7 +995,7 @@ function vizato() {
 
     // Vijat radiale shumë të lehta, në intervale prej 20°
     for (let deg = 0; deg < 360; deg += 20) {
-        // Boshtet kryesore vizatohen veçmas më poshtë.
+        // Boshtet kryesore vizatohen veçmas më poshtë
         if (deg % 90 === 0) continue;
 
         const rad = (deg * Math.PI) / 180;
@@ -1022,7 +1010,7 @@ function vizato() {
         ctx.stroke();
     }
 
-    // Boshtet X dhe Y (0°/180° dhe 90°/270°), pak më të theksuara.
+    // Boshtet X dhe Y (0°/180° dhe 90°/270°), pak më të theksuara
     ctx.beginPath();
     ctx.moveTo(cx - radius, cy);
     ctx.lineTo(cx + radius, cy);
@@ -1033,7 +1021,7 @@ function vizato() {
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
-    // Shkalla dhe shenjat e këndeve (çdo 10°).
+    // Shkalla dhe shenjat e këndeve (çdo 10°)
     for (let deg = 0; deg < 360; deg += 10) {
         const rad = (deg * Math.PI) / 180;
         const isMajor = (deg % 30 === 0);
@@ -1240,6 +1228,7 @@ function vizato() {
         );
     }
 }
+
 function kalkuloFuqine() {
     const u1 = Math.abs(parseFloat(document.getElementById('u1').value) || 0);
     const u2 = Math.abs(parseFloat(document.getElementById('u2').value) || 0);

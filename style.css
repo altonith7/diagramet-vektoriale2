@@ -141,6 +141,19 @@ body {
     color: #ffffff;
 }
 
+/* INFORMACIONI AKTUAL POSHTË DROPDOWN-IT */
+.banner-current-info {
+    display: block;
+    color: #cbd5e1;
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* HAPËSIRA MBI DIAGRAM */
 .canvas-meter-badge {
     width: 100%;
@@ -464,10 +477,10 @@ canvas {
     margin-top: 2px;
 }
 
-/* ALERTS */
+/* DIAGNOSTIKIMI - SHFAQ TË GJITHA NJOFTIMET PA SCROLL */
 .alerts-container {
-    max-height: 200px;
-    overflow-y: auto;
+    max-height: none;
+    overflow-y: visible;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -512,7 +525,6 @@ canvas {
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 1200px) {
-
     .container {
         grid-template-columns: 280px 1fr 320px;
     }
@@ -520,11 +532,9 @@ canvas {
     .top-banner {
         grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     }
-
 }
 
 @media (max-width: 900px) {
-
     .container {
         grid-template-columns: 1fr;
     }
@@ -536,11 +546,9 @@ canvas {
     .top-banner {
         grid-template-columns: repeat(3, 1fr);
     }
-
 }
 
 @media (max-width: 600px) {
-
     .top-banner {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -549,5 +557,4 @@ canvas {
     .filter-actions {
         grid-template-columns: repeat(2, 1fr);
     }
-
 }
